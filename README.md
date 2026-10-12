@@ -58,9 +58,17 @@ Only the **major** version number is used in the output filename (`v1.0.0` → `
 | `--model` | yes | Ersilia model ID (e.g. `eos2xeq`) |
 | `--version` | yes | DockerHub tag (e.g. `v1.0.0`) |
 | `--output-dir` | no | Directory for the `.sif` file (default: current directory) |
+| `--docker-archive` | no | Build from a `docker save` tarball instead of pulling from DockerHub |
 | `--verbose` | no | Enable debug logging |
 
-Under the hood, `create` generates an Apptainer definition file and runs `singularity build`. The definition moves model bundles to `/opt/ersilia` so the image is readable by any user on shared filesystems.
+For private models that are not on DockerHub, build the Docker image locally, save it, and convert the tarball. No registry is involved:
+
+```bash
+docker save -o eos2xeq.tar <local-image>
+ersilia_apptainer create --model eos2xeq --version v1.0.0 --docker-archive eos2xeq.tar
+```
+
+Under the hood, `create` generates an Apptainer definition file and runs `apptainer build` (or `singularity build`, whichever is in `PATH`). The definition moves model bundles to `/opt/ersilia` so the image is readable by any user on shared filesystems.
 
 ---
 

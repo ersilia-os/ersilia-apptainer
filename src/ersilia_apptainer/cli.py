@@ -49,7 +49,13 @@ _CREATE_EPILOG = (
     "    [green]--model[/] eos2xeq \\\n"
     "    [green]--version[/] v1.0.0 \\\n"
     "    [green]--output-dir[/] /data/sif_images\n\n"
-    "[dim]This will produce: [bold]/data/sif_images/eos2xeq_v1.sif[/bold][/dim]"
+    "[dim]This will produce: [bold]/data/sif_images/eos2xeq_v1.sif[/bold][/dim]\n\n"
+    "[bold white]From a local image (no registry):[/]\n"
+    "  docker save -o eos2xeq.tar <image>\n"
+    "  ersilia_apptainer create \\\n"
+    "    [green]--model[/] eos2xeq \\\n"
+    "    [green]--version[/] v1.0.0 \\\n"
+    "    [green]--docker-archive[/] eos2xeq.tar"
 )
 
 _EPILOG = (
@@ -145,6 +151,15 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="DIR",
         help="Directory where the [italic].sif[/italic] file will be saved. [dim](default: current directory)[/dim]",
     )
+    create_parser.add_argument(
+        "--docker-archive",
+        default=None,
+        metavar="PATH",
+        help=(
+            "Build from a [bold]docker save[/bold] tarball instead of pulling "
+            "from DockerHub. [dim](--version still names the output file)[/dim]"
+        ),
+    )
     _add_verbose(create_parser)
 
     return parser
@@ -175,6 +190,7 @@ def main():
                 model=args.model,
                 version=args.version,
                 output_dir=args.output_dir,
+                docker_archive=args.docker_archive,
             )
             creator.create()
             return 0

@@ -1,10 +1,10 @@
 import csv
 import hashlib
 import os
-import shutil
 import subprocess
 from pathlib import Path
 
+from ersilia_apptainer.creator import find_container_binary
 from ersilia_apptainer.logger import logger
 
 class ErsiliaApptainer:
@@ -17,7 +17,7 @@ class ErsiliaApptainer:
         self.output= output
         self.main_py=None
         
-        self._check_apptainer()
+        self.binary = find_container_binary()
         self._find_main()
 
     @property
@@ -71,19 +71,12 @@ class ErsiliaApptainer:
 
         self._output = str(path)
 
-    def _check_apptainer(self):
-        if shutil.which("singularity") is None:
-            raise RuntimeError(
-                "Singularity is not available in PATH. "
-                "Please install Singularity or load the appropriate module."
-            )
-        
     def _find_main(self):
         """
         Locate the model execution entrypoint (main.py) inside the container.
         """
         cmd=[
-            "singularity",
+            self.binary,
             "exec",
             "--pwd", "/",
             self.container,
@@ -202,7 +195,7 @@ class ErsiliaApptainer:
             bind_args.extend(["--bind", f"{p}:{p}"])
 
         cmd = [
-            "singularity",
+            self.binary,
             "exec",
             "--pwd", "/",
             *bind_args, # Unpack all bind paths
