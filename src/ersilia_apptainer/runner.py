@@ -81,7 +81,7 @@ class ErsiliaApptainer:
             "--pwd", "/",
             self.container,
             "sh",
-            "-lc",
+            "-c",
             "find /opt/ersilia/bundles -type f -path '*/model/framework/code/main.py' 2>/dev/null",
         ]
         result = subprocess.run(
